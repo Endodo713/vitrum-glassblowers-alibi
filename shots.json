@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&seed=1" },
-  { "name": "2-cobalt.png", "query": "?shot=cobalt&seed=1" },
-  { "name": "3-prism.jpg", "query": "?shot=prism&seed=1" },
-  { "name": "4-finale.jpg", "query": "?shot=finale&seed=1" }
+  { "name": "01_furnace_hall_cover.jpg", "query": "?shot=furnace&seed=1" },
+  { "name": "02_cooling_vault_puzzle.jpg", "query": "?shot=vault&seed=1" },
+  { "name": "03_canal_courtyard_clue.png", "query": "?shot=canal&seed=1" },
+  { "name": "04_alibi_confrontation.jpg", "query": "?shot=confrontation&seed=1" }
 ]
