@@ -610,6 +610,38 @@ export function drawDetective(ctx, state) {
   ctx.beginPath(); ctx.arc(x, feetY - 88 - bob, 11, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(x, feetY - 94 - bob, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillRect(x - 9, feetY - 111 - bob, 18, 17);
+  // Sharper hat: a dark band across the crown + a defined brim edge.
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(x - 9, feetY - 106 - bob, 18, 4);
+  ctx.strokeStyle = '#4a4a58'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(x, feetY - 94 - bob, 21, 5, 0, 0, Math.PI); ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,168,106,0.55)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x - 9, feetY - 101 - bob); ctx.lineTo(x + 9, feetY - 101 - bob); ctx.stroke();
+  // Raised coat collar: two pointed flaps framing the neck.
+  ctx.fillStyle = '#20202a';
+  ctx.beginPath();
+  ctx.moveTo(x - 12, feetY - 70 - bob); ctx.lineTo(x - 3, feetY - 90 - bob); ctx.lineTo(x - 1, feetY - 70 - bob);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + 12, feetY - 70 - bob); ctx.lineTo(x + 3, feetY - 90 - bob); ctx.lineTo(x + 1, feetY - 70 - bob);
+  ctx.closePath(); ctx.fill();
+  // Belt breaks the cone: brass-buckled line across the waist.
+  ctx.strokeStyle = 'rgba(201,168,106,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x - 13, feetY - 38); ctx.lineTo(x + 13, feetY - 38); ctx.stroke();
+  ctx.fillStyle = '#c9a86a';
+  ctx.fillRect(x - 3, feetY - 41, 6, 6);
+  // Right arm, bent forward, holding a magnifier low in front of the coat.
+  ctx.strokeStyle = '#141419'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 9, feetY - 70 - bob); ctx.lineTo(x - 4, feetY - 48); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 4, feetY - 48); ctx.lineTo(x + 2, feetY - 40); ctx.stroke();
+  ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + 2, feetY - 40); ctx.lineTo(x + 2, feetY - 36); ctx.stroke();
+  ctx.fillStyle = 'rgba(150,200,255,0.4)';
+  ctx.beginPath(); ctx.arc(x + 2, feetY - 29, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#e8c478'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x + 2, feetY - 29, 7, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(x, feetY - 31, 1.6, 0, Math.PI * 2); ctx.fill();
   // Rim light on the light-facing edge.
   ctx.strokeStyle = rim; ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -638,6 +670,14 @@ export function drawNpc(ctx, state) {
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#8a6b42';
     ctx.fillRect(x - 12, feetY - 84, 24, 40);
+    // Shoulders + upper arms: rounded caps, then sleeves down to the
+    // folded forearms, so the figure reads as a man, not a cone.
+    ctx.fillStyle = '#5a3d1e';
+    ctx.beginPath(); ctx.ellipse(x - 13, feetY - 80, 7, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 13, feetY - 80, 7, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5a3d1e'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 14, feetY - 78); ctx.lineTo(x - 10, feetY - 58); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 14, feetY - 78); ctx.lineTo(x + 10, feetY - 58); ctx.stroke();
     // Arms folded: two horizontal bars.
     ctx.fillStyle = '#5a3d1e';
     ctx.beginPath(); ctx.roundRect(x - 16, feetY - 58, 32, 9, 4); ctx.fill();
@@ -668,6 +708,21 @@ export function drawNpc(ctx, state) {
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#b8c8e8';
     ctx.beginPath(); ctx.roundRect(x - 11, feetY - 88, 22, 34, 5); ctx.fill();
+    // Shoulders + long sleeves at the sides, with pale hands.
+    ctx.fillStyle = '#7a94b8';
+    ctx.beginPath(); ctx.ellipse(x - 12, feetY - 84, 6, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 12, feetY - 84, 6, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - 14, feetY - 84); ctx.lineTo(x - 18, feetY - 44);
+    ctx.lineTo(x - 11, feetY - 44); ctx.lineTo(x - 8, feetY - 84);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 14, feetY - 84); ctx.lineTo(x + 18, feetY - 44);
+    ctx.lineTo(x + 11, feetY - 44); ctx.lineTo(x + 8, feetY - 84);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d8c8b8';
+    ctx.beginPath(); ctx.arc(x - 14, feetY - 42, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 14, feetY - 42, 3.5, 0, Math.PI * 2); ctx.fill();
     // Hair bun + pale face.
     ctx.fillStyle = '#d8c8b8';
     ctx.beginPath(); ctx.arc(x, feetY - 98, 11, 0, Math.PI * 2); ctx.fill();

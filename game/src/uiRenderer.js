@@ -3,8 +3,9 @@
 // painted vector item icons, title & victory screens. Layout coordinates
 // MUST match main.js hit-testing (navHit / inventoryHit / choiceRows):
 //   nav: y 8..34, prev x 12..44, next x 916..948, ledger x 760..900
-//   inventory slots: y 502..538, 4 slots at x 340+i*74, 64 wide
+//   inventory slots: y 502..538, 4 slots at x 336+i*76, 72 wide
 //   dialogue box: x 40..920, y 420..498; choice rows 246..714, pitch 38
+//   ledger panel (when open): x 540..935, y 46..215
 // Text is >=18px in the dialogue body so it reads at 300px thumbnails.
 import { SCENE_INFO, ITEMS, countClues } from './state.js';
 import { currentStep } from './puzzles.js';
@@ -140,26 +141,24 @@ export function drawInventory(ctx, state) {
   ctx.fillText('INVENTORY', 16, 520);
   ctx.textAlign = 'center';
   for (let i = 0; i < 4; i++) {
-    const sx = 340 + i * 74;
+    const sx = 336 + i * 76;
     const id = state.inventory[i];
     ctx.fillStyle = 'rgba(232,196,120,0.08)';
     ctx.strokeStyle = state.selectedItem === id && id ? '#ffd97a' : 'rgba(232,196,120,0.45)';
     ctx.lineWidth = state.selectedItem === id && id ? 2.5 : 1;
-    ctx.beginPath(); ctx.roundRect(sx, 502, 64, 36, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(sx, 502, 72, 36, 6); ctx.fill(); ctx.stroke();
     if (id) {
-      drawItemIcon(ctx, id, sx + 20, 520);
-      // Short single-word labels: two-word names overflow the 64px slot
-      // and collide with the neighbour slot's icon (seen in 2B screenshots).
+      drawItemIcon(ctx, id, sx + 18, 520);
+      // Label centred in the slot's free half: "Ledger" (~33px at 11px)
+      // sits at sx+30..sx+64 inside the 72px box — safe margins both sides.
       const SHORT = { lens: 'Lens', key: 'Key', tongs: 'Tongs', ledger: 'Ledger' };
       ctx.fillStyle = '#f4e2b0';
-      ctx.font = '600 12px Georgia, serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(SHORT[id] || ITEMS[id].name, sx + 34, 520);
-      ctx.textAlign = 'center';
+      ctx.font = '600 11px Georgia, serif';
+      ctx.fillText(SHORT[id] || ITEMS[id].name, sx + 47, 520);
     } else {
       ctx.fillStyle = 'rgba(244,226,176,0.3)';
       ctx.font = '11px Georgia, serif';
-      ctx.fillText('—', sx + 32, 520);
+      ctx.fillText('—', sx + 36, 520);
     }
   }
   // Hint line (current objective) on the right.
@@ -231,6 +230,66 @@ export function drawDialogue(ctx, state, rows) {
     });
     ctx.restore();
   }
+}
+
+// ---- Case Ledger panel (top-right, only while state.ledgerOpen) ----
+// Zone x 540..935, y 46..215: above the figures (Detective hat top ~y 289,
+// Aldo head top ~y 286), above the dialogue box and the inventory strip.
+// Four evidence lines, gold-checked when the clue is found, dimmed when not.
+export function drawLedgerPanel(ctx, state) {
+  if (!state.ledgerOpen) return;
+  const found = [
+    !!state.flags.inspected_kiln,
+    !!state.flags.got_ledger,
+    !!state.flags.lens_revealed,
+    !!state.flags.manifest_found,
+  ];
+  const lines = [
+    'Kiln cold at midnight',
+    'Forged ledger signature',
+    'Lens etched "V. 11:40 PM"',
+    'Canal shipment 11 PM',
+  ];
+  const n = found.filter(Boolean).length;
+  ctx.save();
+  // Dark gold-framed card, semi-opaque so the scene still breathes through.
+  ctx.fillStyle = 'rgba(14,10,5,0.93)';
+  ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(540, 46, 395, 169, 10); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(232,196,120,0.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(546, 52, 383, 157, 8); ctx.stroke();
+  // Title + count.
+  ctx.fillStyle = '#e8c478';
+  ctx.font = '700 15px Georgia, serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('CASE LEDGER', 558, 68);
+  ctx.fillStyle = '#f4e2b0';
+  ctx.font = '600 13px Georgia, serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(n + '/4 clues', 917, 68);
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = 'rgba(232,196,120,0.4)';
+  ctx.beginPath(); ctx.moveTo(558, 82); ctx.lineTo(917, 82); ctx.stroke();
+  // Evidence rows.
+  ctx.font = '14px Georgia, serif';
+  for (let i = 0; i < 4; i++) {
+    const cy = 100 + i * 28;
+    if (found[i]) {
+      ctx.fillStyle = '#e8c478';
+      ctx.beginPath(); ctx.arc(566, cy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1a1206'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(562, cy); ctx.lineTo(565, cy + 3); ctx.lineTo(571, cy - 3);
+      ctx.stroke();
+      ctx.fillStyle = '#f7ecd2';
+    } else {
+      ctx.strokeStyle = 'rgba(244,226,176,0.45)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(566, cy, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(244,226,176,0.45)';
+    }
+    ctx.fillText(lines[i], 582, cy);
+  }
+  ctx.restore();
 }
 
 // ---- title & victory (painted backdrop + framed text) ----

@@ -7,7 +7,7 @@ import { createGameState, SCENES, SCENE_ORDER, countClues } from './state.js';
 import { resolveHotspotAction, useItemOnHotspot, resolveChoice, currentStep, nextHint } from './puzzles.js';
 import { updateCursor, renderCustomCursor } from './cursorSystem.js';
 import { drawScene, drawDetective, drawNpc } from './paintedScenes.js';
-import { drawTopBar, drawInventory, drawDialogue, drawTitle, drawVictory } from './uiRenderer.js';
+import { drawTopBar, drawInventory, drawDialogue, drawLedgerPanel, drawTitle, drawVictory } from './uiRenderer.js';
 import { walkCharacterTo, updateCharacterMovement } from './pathing.js';
 import { audio } from './audio.js';
 
@@ -44,6 +44,7 @@ function changeScene(dir) {
   state.sceneId = SCENE_ORDER[n];
   state.dialogue = null;
   state.pendingAction = null;
+  state.ledgerOpen = false;
   state.player.x = dir > 0 ? 60 : 900;
   state.player.tx = state.player.x;
   state.player.walking = false;
@@ -53,8 +54,8 @@ function changeScene(dir) {
 function inventoryHit(x, y) {
   if (y < 502 || y > 538) return -1;
   for (let i = 0; i < 4; i++) {
-    const sx = 340 + i * 74;
-    if (x >= sx && x <= sx + 64) return i;
+    const sx = 336 + i * 76;
+    if (x >= sx && x <= sx + 72) return i;
   }
   return -1;
 }
@@ -85,6 +86,7 @@ function handleClick(x, y) {
     if (x >= 380 && x <= 580 && y >= 440 && y <= 484) {
       const fresh = createGameState();
       Object.assign(state, fresh);
+      state.ledgerOpen = false;
       state.screen = 'title';
     }
     return;
@@ -102,6 +104,7 @@ function handleClick(x, y) {
       }
     }
     state.dialogue = null;
+    state.ledgerOpen = false;
     audio.playClickSfx();
     return;
   }
@@ -109,6 +112,15 @@ function handleClick(x, y) {
   if (nav === 'prev') { changeScene(-1); return; }
   if (nav === 'next') { changeScene(1); return; }
   if (nav === 'ledger') {
+    // Toggle the Case Ledger panel. Opening it also shows the evidence
+    // dialogue; closing it clears that dialogue too.
+    if (state.ledgerOpen) {
+      state.ledgerOpen = false;
+      if (state.dialogue && state.dialogue.speaker.indexOf('Case Ledger') === 0) state.dialogue = null;
+      audio.playClickSfx();
+      return;
+    }
+    state.ledgerOpen = true;
     const lines = [];
     if (state.flags.inspected_kiln) lines.push('Kiln stone-cold at midnight.');
     if (state.flags.got_ledger) lines.push('Ledger signature forged.');
@@ -181,11 +193,12 @@ window.addEventListener('keydown', (e) => {
     if (state.screen === 'victory') {
       const fresh = createGameState();
       Object.assign(state, fresh);
+      state.ledgerOpen = false;
       state.screen = 'title';
       return;
     }
   }
-  if (e.key === 'Escape') { state.dialogue = null; state.selectedItem = null; }
+  if (e.key === 'Escape') { state.dialogue = null; state.selectedItem = null; state.ledgerOpen = false; }
   if (e.key === 'm' || e.key === 'M') audio.toggleMute();
   if (e.key === ' ') {
     e.preventDefault();
@@ -257,6 +270,7 @@ function render() {
   // covers a face, and the dialogue box never covers a figure's head.
   drawDetective(ctx, state);
   drawTopBar(ctx, state, audio);
+  drawLedgerPanel(ctx, state);
   drawDialogue(ctx, state, choiceRows());
   drawInventory(ctx, state);
   renderCustomCursor(ctx, state.cursor, state.tick);
