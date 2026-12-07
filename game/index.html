@@ -322,20 +322,25 @@ function drawRoom1(t){
   }
   if (state.lens === 'cobalt'){
     // hidden runes along the wall — drawn as strokes (font has no runic glyphs)
-    ctx.strokeStyle = '#7df9ff'; ctx.lineWidth = 2.5;
-    ctx.shadowColor = '#7df9ff'; ctx.shadowBlur = 12;
+    // enlarged + double-struck so the reveal reads even at 300px thumbnail;
+    // moved to the clear left wall (x 300-450), away from the dial modal
+    ctx.shadowColor = '#7df9ff'; ctx.shadowBlur = 24;
     const runes = [
-      [[0, -10, 0, 10], [0, -4, 8, -10], [0, -4, 8, 2]],
-      [[0, -10, 0, 10], [0, -6, 8, 0], [0, 2, 8, 8]],
-      [[0, -10, 0, 10], [0, 0, 8, -8], [0, 0, 8, 8]],
-      [[0, -10, 0, 10], [-6, -4, 6, -4]],
-      [[0, -10, 0, 10], [0, -10, 8, 0], [0, 0, 8, 10]],
-      [[0, -10, 0, 10], [-8, -10, 0, 0], [8, -10, 0, 0]],
+      [[0, -19, 0, 19], [0, -8, 15, -19], [0, -8, 15, 4]],
+      [[0, -19, 0, 19], [0, -11, 15, 0], [0, 4, 15, 15]],
+      [[0, -19, 0, 19], [0, 0, 15, -15], [0, 0, 15, 15]],
+      [[0, -19, 0, 19], [-11, -8, 11, -8]],
+      [[0, -19, 0, 19], [0, -19, 15, 0], [0, 0, 15, 19]],
+      [[0, -19, 0, 19], [-15, -19, 0, 0], [15, -19, 0, 0]],
     ];
-    runes.forEach((r, i) => {
-      const ox = 590 + i * 22;
-      r.forEach(seg => { ctx.beginPath(); ctx.moveTo(ox + seg[0], 100 + seg[1]); ctx.lineTo(ox + seg[2], 100 + seg[3]); ctx.stroke(); });
-    });
+    const drawRunes = () => {
+      runes.forEach((r, i) => {
+        const ox = 300 + i * 30;
+        r.forEach(seg => { ctx.beginPath(); ctx.moveTo(ox + seg[0], 105 + seg[1]); ctx.lineTo(ox + seg[2], 105 + seg[3]); ctx.stroke(); });
+      });
+    };
+    ctx.strokeStyle = 'rgba(125,249,255,0.35)'; ctx.lineWidth = 11; drawRunes(); // halo pass
+    ctx.strokeStyle = '#c8fbff'; ctx.lineWidth = 4.5; drawRunes(); // bright core pass
     ctx.shadowBlur = 0;
   }
   // brass key by the door
@@ -906,12 +911,13 @@ function drawInventory(){
 }
 function drawDialogue(){
   if (!state.dialogue) return;
-  ctx.fillStyle = 'rgba(10,8,4,0.88)'; rr(240, 470, 800, 116, 12); ctx.fill();
-  ctx.strokeStyle = '#8a6a2f'; ctx.lineWidth = 2; rr(240, 470, 800, 116, 12); ctx.stroke();
+  // box shifted right (x 330) so the owl (x 190-310) shows fully on the cover
+  ctx.fillStyle = 'rgba(10,8,4,0.88)'; rr(330, 470, 710, 116, 12); ctx.fill();
+  ctx.strokeStyle = '#8a6a2f'; ctx.lineWidth = 2; rr(330, 470, 710, 116, 12); ctx.stroke();
   ctx.fillStyle = '#e8c877'; ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'left';
-  ctx.fillText(state.dialogue.who, 264, 496);
+  ctx.fillText(state.dialogue.who, 354, 496);
   ctx.fillStyle = '#f2e8c8'; ctx.font = '16px Georgia';
-  wrapText(state.dialogue.text, 264, 520, 752, 22);
+  wrapText(state.dialogue.text, 354, 520, 662, 22);
   ctx.fillStyle = '#d8c9a3'; ctx.font = '12px Georgia'; ctx.textAlign = 'right';
   ctx.fillText('click to continue ▸', 1016, 574);
 }
@@ -955,7 +961,8 @@ function drawJournal(){
 }
 function drawDialModal(){
   if (!state.dialOpen) return;
-  ctx.fillStyle = 'rgba(5,4,2,0.8)'; ctx.fillRect(0, 44, W, 556);
+  // dim lightened 0.8 -> 0.55 so cobalt runes behind the modal stay visible
+  ctx.fillStyle = 'rgba(5,4,2,0.55)'; ctx.fillRect(0, 44, W, 556);
   ctx.fillStyle = '#2e2412'; rr(440, 150, 400, 320, 16); ctx.fill();
   ctx.strokeStyle = '#8a6a2f'; ctx.lineWidth = 3; rr(440, 150, 400, 320, 16); ctx.stroke();
   ctx.fillStyle = '#e8c877'; ctx.font = 'bold 20px Georgia'; ctx.textAlign = 'center';
@@ -1004,18 +1011,19 @@ function drawFinale(){
   ctx.fillText('THE ECLIPSE IS YOURS', 640, 200); ctx.shadowBlur = 0;
   ctx.fillStyle = '#f2e8c8'; ctx.font = 'italic 18px Georgia';
   ctx.fillText('Ninety years of silence, ended by one careful hand.', 640, 238);
-  ctx.fillStyle = '#d8c9a3'; rr(440, 280, 400, 220, 14); ctx.fill();
-  ctx.strokeStyle = '#8a6a2f'; ctx.lineWidth = 3; rr(440, 280, 400, 220, 14); ctx.stroke();
-  ctx.fillStyle = '#2a1f08'; ctx.font = 'bold 18px Georgia';
-  ctx.fillText('ENDING — ARCHIVIST', 640, 316);
-  ctx.font = '16px Georgia'; ctx.textAlign = 'left';
+  // stats card moved to the bottom strip so the aligned rings + moon stay visible
   const secs = Object.keys(state.secrets).length;
-  ctx.fillText('Time taken:      ' + fmtTime(state.endMs - state.startMs), 480, 352);
-  ctx.fillText('Hints used:      ' + state.hintsUsed, 480, 382);
-  ctx.fillText('Secrets found:  ' + secs + ' / 3', 480, 412);
-  ctx.fillText('Puzzles solved: 11 / 11', 480, 442);
-  ctx.fillStyle = '#2a7a3a'; ctx.font = 'bold 16px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText(secs === 3 ? '★ Master Archivist — every secret found ★' : 'Archivist — the glass sings again.', 640, 478);
+  ctx.fillStyle = '#d8c9a3'; rr(340, 560, 600, 118, 14); ctx.fill();
+  ctx.strokeStyle = '#8a6a2f'; ctx.lineWidth = 3; rr(340, 560, 600, 118, 14); ctx.stroke();
+  ctx.fillStyle = '#2a1f08'; ctx.font = 'bold 17px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('ENDING — ARCHIVIST', 640, 584);
+  ctx.font = '15px Georgia'; ctx.textAlign = 'left';
+  ctx.fillText('Time taken:  ' + fmtTime(state.endMs - state.startMs), 380, 612);
+  ctx.fillText('Hints used:  ' + state.hintsUsed, 380, 636);
+  ctx.fillText('Secrets found:  ' + secs + ' / 3', 660, 612);
+  ctx.fillText('Puzzles solved:  11 / 11', 660, 636);
+  ctx.fillStyle = '#2a7a3a'; ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText(secs === 3 ? '★ Master Archivist — every secret found ★' : 'Archivist — the glass sings again.', 640, 664);
 }
 
 /* ---------- input ---------- */
